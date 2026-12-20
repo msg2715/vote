@@ -14,16 +14,21 @@ app.set('view engine', 'ejs')
 app.use(express.static("./public"))
 
 // db연결 & 서버실행
-let db, client
-const url = 'mongodb+srv://voteadmin:vote4519@cluster0.tt2bt5b.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0'
-new MongoClient(url).connect().then((client)=>{ 
+const url = process.env.MONGODB_URI?.trim()
+if (!url) {
+    console.error('MONGODB_URI 환경 변수를 설정해 주세요.')
+    process.exit(1)
+}
+let db
+Promise.resolve().then(() => new MongoClient(url).connect()).then((client)=>{
     console.log('DB연결성공')
     db = client.db('web')
     app.listen(8080, ()=>{
         console.log('http://localhost:8080 실행중')
     })
-}).catch((err)=>{
-    console.log(err)
+}).catch(()=>{
+    console.error('MongoDB 연결에 실패했습니다. 배포 환경의 비밀 변수와 데이터베이스 접근 설정을 확인해 주세요.')
+    process.exit(1)
 })
 
 
